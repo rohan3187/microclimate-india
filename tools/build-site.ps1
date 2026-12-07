@@ -55,7 +55,7 @@ $PAGES = @(
      Desc='Microclimate India Research (MIR) runs India&rsquo;s first microclimate logger network: 34 TMS-4 loggers across the Western Ghats measuring forest temperature and soil moisture to help conserve biodiversity.' },
   @{ File='about.html'; Type='about'
      Title='Research team | Microclimate India'
-     Desc='Meet the ecologists, botanists and data scientists behind Microclimate India, studying how microclimate shapes biodiversity across the Western Ghats.' },
+     Desc='Meet the ecologists, botanists, climate change scientists and data scientists behind Microclimate India, studying how microclimate shapes biodiversity across the Western Ghats.' },
   @{ File='projects.html'; Type='page'
      Title='Research projects: forests, Myristica swamps &amp; bioluminescence | Microclimate India'
      Desc='Our projects on microclimate in Western Ghats forests, Myristica swamps and the bioluminescent forest floor: how fine-scale climate shapes plant and animal diversity.' },
@@ -83,11 +83,25 @@ $PAGES = @(
   @{ File='404.html'; Type='404' }
 )
 
+# Extra structured-data details for team members (matched by name without Dr/Mr/(PhD)).
+# Add sameAs = @('https://scholar.google.com/...','https://www.linkedin.com/in/...') to link profiles.
+$PERSON_EXTRA = @{
+  'Rohan Shetti' = [ordered]@{
+    '@id'      = "${BASE}about.html#rohan-shetti"
+    url        = "${BASE}about.html#rohan-shetti"
+    honorificPrefix = 'Dr.'
+    jobTitle   = 'Climate change scientist and restoration ecologist'
+    description = 'Climate change scientist and restoration ecologist; co-founder of The Green Concept. Research on sub-arctic and tropical vegetation and microclimate in the Western Ghats.'
+    knowsAbout = @('Climate change','Restoration ecology','Sub-arctic vegetation','Tropical vegetation','Microclimate','Ecological data analysis','R programming')
+    worksFor   = @([ordered]@{ '@type'='Organization'; name='The Green Concept'; url='https://www.thegreenconcept.co.in/' }, [ordered]@{ '@id'="${BASE}#org" })
+  }
+}
+
 # Publications (newest first) - used for structured data on blog.html
 $PUBS = @(
   [ordered]@{ '@type'='ScholarlyArticle'
     headline='Microclimatic niche separation among swamp, forest, and edge species in Myristica swamps of the Western Ghats, India'
-    author=@('Balachandra Hegde','Narasimha Hegde','H. V. Raghavendra','Rohan Shetti','Yogendra Kambalagere' | ForEach-Object { [ordered]@{ '@type'='Person'; name=$_ } })
+    author=@('Balachandra Hegde','Narasimha Hegde','H. V. Raghavendra','Rohan Shetti','Yogendra Kambalagere' | ForEach-Object { if ($_ -eq 'Rohan Shetti') { [ordered]@{ '@type'='Person'; '@id'="${BASE}about.html#rohan-shetti"; name=$_ } } else { [ordered]@{ '@type'='Person'; name=$_ } } })
     datePublished='2026-04-12'
     isPartOf=[ordered]@{ '@type'='Periodical'; name='Wetlands Ecology and Management' }
     volumeNumber='34'; issueNumber='2'
@@ -205,10 +219,13 @@ foreach ($pg in $PAGES) {
       [void]$graph.Add($webpage)
     }
     'about' {
-      $people = foreach ($m in [regex]::Matches($t, '(?s)<article class="member[^"]*">.*?<h3>(.*?)</h3>(?:\s*<div class="role">(.*?)</div>)?')) {
+      $people = foreach ($m in [regex]::Matches($t, '(?s)<article class="member[^"]*"[^>]*>.*?<h3>(.*?)</h3>(?:\s*<div class="role">(.*?)</div>)?')) {
         $p = [ordered]@{ '@type'='Person'; name=(Dec ($m.Groups[1].Value -replace '<[^>]+>','')).Trim() }
         if ($m.Groups[2].Success -and $m.Groups[2].Value) { $p.description = (Dec ($m.Groups[2].Value -replace '<[^>]+>','')).Trim() }
         $p.memberOf = [ordered]@{ '@id'="${BASE}#org" }
+        $full = $p.name; $plain = ($p.name -replace '^(Dr\.?|Mr\.?|Ms\.?)\s+','' -replace '\s*\(PhD\)','').Trim()
+        $p.name = $plain; $pre = [regex]::Match($full,'^(Dr\.?|Mr\.?|Ms\.?)').Value; if ($pre) { $p.honorificPrefix = $pre }
+        if ($PERSON_EXTRA.ContainsKey($plain)) { foreach ($k in $PERSON_EXTRA[$plain].Keys) { $p[$k] = $PERSON_EXTRA[$plain][$k] } }
         $p
       }
       $webpage['@type'] = 'AboutPage'
