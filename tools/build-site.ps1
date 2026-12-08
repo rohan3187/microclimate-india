@@ -80,6 +80,9 @@ $PAGES = @(
   @{ File='blog/reflection-on-the-microclimate-research.html'; Type='post'; Date='2025-02-21'; Author='Swanand Khanapurkar' },
   @{ File='blog/what-exactly-is-microclimate.html'; Type='post'; Date='2025-02-20' },
   @{ File='blog/secrets-of-myristica-swamps.html'; Type='post'; Date='2024-10-16' },
+  @{ File='news/el-nino-pic-2026.html'; Type='event'; Date='2026-12-08'
+     Venue='Pune International Centre'; City='Pune'; Speaker='Rohan Shetti'
+     Pdf='assets/docs/el-nino-indian-agriculture-pic-2026.pdf' },
   @{ File='404.html'; Type='404' }
 )
 
@@ -147,7 +150,7 @@ function Footer($root) {
   return @"
 <footer class="site-footer"><div class="container"><div class="footer-grid">
 <div class="footer-brand">$brand<p style="margin-top:18px">Microclimate India is a project led by Mr Balachandra Hegde, studying the influence of microclimate on diversity across the length of the Western Ghats.</p><a class="btn btn-donate" href="${root}donate.html">Support our research</a></div>
-<div><h4>Explore</h4><ul><li><a href="${root}about.html">Research team</a></li><li><a href="${root}projects.html">Projects</a></li><li><a href="${root}probe-map.html">Probe map</a></li><li><a href="${root}data.html">Data portal</a></li><li><a href="${root}blog.html#publications">Publications</a></li><li><a href="${root}blog.html#blog">Blog</a></li></ul></div>
+<div><h4>Explore</h4><ul><li><a href="${root}about.html">Research team</a></li><li><a href="${root}projects.html">Projects</a></li><li><a href="${root}probe-map.html">Probe map</a></li><li><a href="${root}data.html">Data portal</a></li><li><a href="${root}blog.html#news">News &amp; events</a></li><li><a href="${root}blog.html#publications">Publications</a></li><li><a href="${root}blog.html#blog">Blog</a></li></ul></div>
 <div><h4>Take part</h4><ul><li><a href="${root}donate.html">Donate</a></li><li><a href="${root}donate.html#adopt">Adopt a probe</a></li><li><a href="${root}get-involved.html">Volunteer &amp; collaborate</a></li><li><a href="${root}contact.html">Contact us</a></li></ul></div>
 <div><h4>Contact</h4><p>Address: $addr</p><p>Email: <a href="mailto:$($SITE.Email)">$($SITE.Email)</a><br>Tel: <a href="tel:$($SITE.PhoneHref)">$($SITE.Phone)</a></p></div>
 </div>
@@ -261,6 +264,16 @@ foreach ($pg in $PAGES) {
       [void]$graph.Add($webpage)
       $author = if ($pg.Author) { [ordered]@{ '@type'='Person'; name=$pg.Author } } else { [ordered]@{ '@id'="${BASE}#org" } }
       [void]$graph.Add([ordered]@{ '@type'='BlogPosting'; headline=$h1; description=$desc; image=$img; datePublished=$pg.Date; author=$author; publisher=[ordered]@{ '@id'="${BASE}#org" }; mainEntityOfPage=$url; inLanguage='en' })
+    }
+    'event' {
+      [void]$graph.Add($webpage)
+      [void]$graph.Add([ordered]@{ '@type'='Event'; name=$h1; description=$desc; image=$img; url=$url
+        startDate=$pg.Date; eventStatus='https://schema.org/EventScheduled'; eventAttendanceMode='https://schema.org/OfflineEventAttendanceMode'
+        location=[ordered]@{ '@type'='Place'; name=$pg.Venue; address=[ordered]@{ '@type'='PostalAddress'; addressLocality=$pg.City; addressCountry='IN' } }
+        performer=[ordered]@{ '@type'='Person'; '@id'="${BASE}about.html#rohan-shetti"; name=$pg.Speaker }
+        organizer=[ordered]@{ '@id'="${BASE}#org" }
+        subjectOf=[ordered]@{ '@type'='PresentationDigitalDocument'; name="Slides: $h1"; encodingFormat='application/pdf'; url=$BASE + $pg.Pdf }
+        inLanguage='en' })
     }
     default { [void]$graph.Add($webpage) }
   }
